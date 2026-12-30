@@ -22,6 +22,7 @@ mobile/ios/Pods/
 mobile/ios/Runner/GoogleService-Info.plist
 
 # OS / IDE
+*.apk
 .DS_Store
 Thumbs.db
 .vscode/
