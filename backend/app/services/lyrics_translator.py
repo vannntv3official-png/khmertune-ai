@@ -91,7 +91,13 @@ class DemoLyricsTranslator(LyricsTranslator):
 
 
 class GeminiLyricsTranslator(LyricsTranslator):
-    """Uses Gemini Multimodal Audio API to transcribe and adapt songs into singable Khmer."""
+    """Uses Gemini Multimodal Audio API to transcribe and adapt songs into singable Khmer.
+
+    Supports both:
+    - Google AI Studio keys (`AIza...`)
+    - Google Cloud Vertex AI Express Mode keys (`AQ....`)
+    - Multiple comma-separated keys with automatic rotation/failover.
+    """
 
     PROMPT = """You are an expert Khmer songwriter, translator, and music timing analyst.
 Listen carefully to the provided vocal audio track.
@@ -121,6 +127,29 @@ Return strictly valid JSON with this schema:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
 
+    def _prepare_compact_mp3(self, vocals_wav: Path) -> tuple[bytes, str]:
+        """Compresses vocals WAV to compact 64kbps mono MP3 for fast inline upload."""
+        import subprocess
+
+        compact_mp3 = vocals_wav.parent / "vocals_for_ai.mp3"
+        cmd = [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(vocals_wav),
+            "-ac",
+            "1",
+            "-ar",
+            "22050",
+            "-b:a",
+            "64k",
+            str(compact_mp3),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode == 0 and compact_mp3.exists():
+            return compact_mp3.read_bytes(), "audio/mp3"
+        return vocals_wav.read_bytes(), "audio/wav"
+
     async def transcribe_and_translate(
         self,
         vocals_wav: Path,
@@ -130,28 +159,39 @@ Return strictly valid JSON with this schema:
             from google import genai
             from google.genai import types
 
-            client = genai.Client(api_key=self.settings.gemini_api_key)
-            audio_bytes = vocals_wav.read_bytes()
+            keys = self.settings.gemini_api_keys
+            if not keys:
+                raise RuntimeError("No GEMINI_API_KEY configured.")
 
-            # Upload via File API for larger tracks (>12MB), inline for smaller tracks
-            if len(audio_bytes) > 12 * 1024 * 1024:
-                uploaded = client.files.upload(file=str(vocals_wav))
-                contents = [uploaded, self.PROMPT]
-            else:
-                contents = [
-                    types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav"),
-                    self.PROMPT,
-                ]
+            audio_bytes, mime_type = self._prepare_compact_mp3(vocals_wav)
+            last_error: Exception | None = None
 
-            response = client.models.generate_content(
-                model=self.settings.gemini_model,
-                contents=contents,
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
-                    temperature=0.4,
-                ),
-            )
-            return json.loads(response.text)
+            for key in keys:
+                is_vertex_express = key.startswith("AQ.")
+                try:
+                    client = (
+                        genai.Client(vertexai=True, api_key=key)
+                        if is_vertex_express
+                        else genai.Client(api_key=key)
+                    )
+                    contents = [
+                        types.Part.from_bytes(data=audio_bytes, mime_type=mime_type),
+                        self.PROMPT,
+                    ]
+                    response = client.models.generate_content(
+                        model=self.settings.gemini_model,
+                        contents=contents,
+                        config=types.GenerateContentConfig(
+                            response_mime_type="application/json",
+                            temperature=0.4,
+                        ),
+                    )
+                    return json.loads(response.text)
+                except Exception as exc:
+                    last_error = exc
+                    continue
+
+            raise RuntimeError(f"All Gemini API keys failed. Last error: {last_error}")
 
         data = await asyncio.to_thread(_call_gemini)
         source_lang = str(data.get("source_language") or "Auto")
