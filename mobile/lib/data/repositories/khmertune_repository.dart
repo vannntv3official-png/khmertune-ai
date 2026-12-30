@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/song_project.dart';
 import '../../domain/models/user_profile.dart';
+import '../../firebase_options.dart';
 import '../services/firebase_auth_service.dart';
 import '../services/khmertune_api_service.dart';
 
@@ -29,7 +30,7 @@ class KhmerTuneRepository {
   bool get hasGeminiApiKey => _api.geminiApiKey.isNotEmpty;
 
   Future<void> initialize() async {
-    await _auth.tryInitialize();
+    await _auth.tryInitialize(options: DefaultFirebaseOptions.currentPlatform);
     final prefs = await SharedPreferences.getInstance();
     final savedUrl = prefs.getString(_kServerUrlKey);
     if (savedUrl != null && savedUrl.isNotEmpty) {

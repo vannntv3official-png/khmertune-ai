@@ -21,9 +21,12 @@ class AccountCreditsView extends StatefulWidget {
 class _AccountCreditsViewState extends State<AccountCreditsView> {
   late final TextEditingController _serverUrlController;
   late final TextEditingController _geminiKeyController;
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   bool _obscureKey = true;
   String? _keyTestMessage;
   bool? _keyTestValid;
+  String? _authFeedback;
 
   @override
   void initState() {
@@ -36,6 +39,8 @@ class _AccountCreditsViewState extends State<AccountCreditsView> {
   void dispose() {
     _serverUrlController.dispose();
     _geminiKeyController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -161,6 +166,146 @@ class _AccountCreditsViewState extends State<AccountCreditsView> {
               ],
             ),
           ),
+          const SizedBox(height: 18),
+
+          // Firebase Account Sign-In / Sign-Up Card
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.local_fire_department_rounded,
+                        color: AppColors.primaryAmber,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          t('firebase_auth_title'),
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: (isFirebaseReady
+                                  ? AppColors.accentTeal
+                                  : AppColors.textMuted)
+                              .withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          isFirebaseReady ? 'Connected' : 'Not Configured',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: isFirebaseReady
+                                ? AppColors.accentTeal
+                                : AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (vm.isFirebaseSignedIn) ...[
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(
+                        Icons.verified_user_rounded,
+                        color: AppColors.accentTeal,
+                      ),
+                      title: Text(vm.firebaseUserEmail ?? 'Firebase User'),
+                      subtitle: const Text(
+                        'Signed in with Firebase Auth',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      trailing: OutlinedButton(
+                        onPressed: vm.signOutFirebase,
+                        child: Text(t('sign_out')),
+                      ),
+                    ),
+                  ] else ...[
+                    TextField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                        labelText: 'Email',
+                        hintText: 'you@example.com',
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _passwordController,
+                      obscureText: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Password',
+                      ),
+                    ),
+                    if (_authFeedback != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        _authFeedback!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.danger,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: vm.isSubmitting
+                                ? null
+                                : () async {
+                                    final err = await vm.signInWithEmail(
+                                      _emailController.text,
+                                      _passwordController.text,
+                                    );
+                                    if (!mounted) return;
+                                    setState(() => _authFeedback = err);
+                                  },
+                            child: Text(t('sign_in')),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: vm.isSubmitting
+                                ? null
+                                : () async {
+                                    final err = await vm.registerWithEmail(
+                                      _emailController.text,
+                                      _passwordController.text,
+                                    );
+                                    if (!mounted) return;
+                                    setState(() => _authFeedback = err);
+                                  },
+                            child: Text(t('register')),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+
           const SizedBox(height: 18),
 
           // In-App Gemini API Key Card (BYOK)

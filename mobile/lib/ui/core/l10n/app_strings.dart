@@ -193,6 +193,22 @@ class AppStrings {
       AppLanguage.km: 'Demo Mode • ចុចដាក់ Gemini Key',
       AppLanguage.en: 'Demo Mode • Add Gemini Key',
     },
+    'firebase_auth_title': {
+      AppLanguage.km: 'គណនី Firebase (Sign In / Sign Up)',
+      AppLanguage.en: 'Firebase Account',
+    },
+    'sign_in': {
+      AppLanguage.km: 'ចូលគណនី',
+      AppLanguage.en: 'Sign In',
+    },
+    'register': {
+      AppLanguage.km: 'បង្កើតគណនីថ្មី',
+      AppLanguage.en: 'Create Account',
+    },
+    'sign_out': {
+      AppLanguage.km: 'ចាកចេញ',
+      AppLanguage.en: 'Sign Out',
+    },
   };
 
   static String get(String key, AppLanguage lang) {

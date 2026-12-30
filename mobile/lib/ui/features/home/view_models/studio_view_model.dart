@@ -37,6 +37,9 @@ class StudioViewModel extends ChangeNotifier {
   bool get hasGeminiApiKey => repository.hasGeminiApiKey;
   bool get isGeminiLive =>
       (_serverHealth?['providers'] as Map?)?['gemini_live'] == true;
+  bool get isFirebaseConfigured => repository.auth.isFirebaseConfigured;
+  bool get isFirebaseSignedIn => repository.auth.currentUser != null;
+  String? get firebaseUserEmail => repository.auth.currentUser?.email;
 
   Future<void> initialize() async {
     _isLoading = true;
@@ -202,6 +205,46 @@ class StudioViewModel extends ChangeNotifier {
 
   Future<void> clearGeminiApiKey() async {
     await repository.updateGeminiApiKey('');
+    await refreshAll();
+  }
+
+  Future<String?> signInWithEmail(String email, String password) async {
+    _isSubmitting = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      await repository.auth.signInWithEmail(email, password);
+      await repository.syncAuthToken();
+      await refreshAll();
+      return null;
+    } catch (e) {
+      return e.toString();
+    } finally {
+      _isSubmitting = false;
+      notifyListeners();
+    }
+  }
+
+  Future<String?> registerWithEmail(String email, String password) async {
+    _isSubmitting = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      await repository.auth.registerWithEmail(email, password);
+      await repository.syncAuthToken();
+      await refreshAll();
+      return null;
+    } catch (e) {
+      return e.toString();
+    } finally {
+      _isSubmitting = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> signOutFirebase() async {
+    await repository.auth.signOut();
+    await repository.syncAuthToken();
     await refreshAll();
   }
 
