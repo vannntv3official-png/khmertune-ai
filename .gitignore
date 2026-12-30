@@ -1,0 +1,28 @@
+# Python / Backend
+backend/.venv/
+backend/__pycache__/
+**/__pycache__/
+*.py[cod]
+backend/.pytest_cache/
+backend/storage/
+backend/.env
+
+# Flutter / Mobile
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/build/
+mobile/.pub-cache/
+mobile/.pub/
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/app/google-services.json
+mobile/ios/Pods/
+mobile/ios/Runner/GoogleService-Info.plist
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

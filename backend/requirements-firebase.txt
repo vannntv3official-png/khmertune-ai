@@ -1,0 +1,2 @@
+# Optional: install on Python 3.11-3.13 or production container when FIREBASE_ENABLED=true
+firebase-admin>=6.6.0

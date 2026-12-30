@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: khmertune-ai-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: APP_MODE
+        value: demo
+      - key: VOCAL_PROVIDER
+        value: auto
+      - key: STORAGE_DIR
+        value: /app/storage
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: REPLICATE_API_TOKEN
+        sync: false
+      - key: FIREBASE_ENABLED
+        value: "false"
