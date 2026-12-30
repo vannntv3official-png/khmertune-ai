@@ -90,6 +90,62 @@ class DemoLyricsTranslator(LyricsTranslator):
         return "English (Demo)", lines
 
 
+def parse_api_keys(raw_keys: str | None) -> list[str]:
+    if not raw_keys:
+        return []
+    normalized = raw_keys.replace("\n", ",")
+    return list(dict.fromkeys(k.strip() for k in normalized.split(",") if k.strip()))
+
+
+async def test_gemini_api_key(raw_keys: str, model: str) -> dict:
+    """Tests one or more comma-separated Gemini/Vertex Express keys without logging them."""
+    keys = parse_api_keys(raw_keys)
+    if not keys:
+        return {
+            "valid": False,
+            "provider": "none",
+            "message": "សូមបញ្ចូល Gemini API Key ជាមុនសិន។",
+        }
+
+    def _probe() -> dict:
+        from google import genai
+
+        last_err = ""
+        for idx, key in enumerate(keys, start=1):
+            is_vertex = key.startswith("AQ.")
+            provider = "vertex_express" if is_vertex else "ai_studio"
+            try:
+                client = (
+                    genai.Client(vertexai=True, api_key=key)
+                    if is_vertex
+                    else genai.Client(api_key=key)
+                )
+                resp = client.models.generate_content(
+                    model=model,
+                    contents="Reply with OK only.",
+                )
+                _ = resp.text
+                return {
+                    "valid": True,
+                    "provider": provider,
+                    "working_key_index": idx,
+                    "total_keys": len(keys),
+                    "message": f"Key ដំណើរការល្អ! ({provider} • Key #{idx}/{len(keys)})",
+                }
+            except Exception as exc:
+                last_err = str(exc)
+                continue
+
+        return {
+            "valid": False,
+            "provider": "vertex_express" if keys[0].startswith("AQ.") else "ai_studio",
+            "total_keys": len(keys),
+            "message": f"API Key មិនដំណើរការ៖ {last_err[:220]}",
+        }
+
+    return await asyncio.to_thread(_probe)
+
+
 class GeminiLyricsTranslator(LyricsTranslator):
     """Uses Gemini Multimodal Audio API to transcribe and adapt songs into singable Khmer.
 
@@ -124,8 +180,9 @@ Return strictly valid JSON with this schema:
 }
 """
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, api_key_override: str | None = None) -> None:
         self.settings = settings
+        self.api_key_override = api_key_override
 
     def _prepare_compact_mp3(self, vocals_wav: Path) -> tuple[bytes, str]:
         """Compresses vocals WAV to compact 64kbps mono MP3 for fast inline upload."""
@@ -159,7 +216,7 @@ Return strictly valid JSON with this schema:
             from google import genai
             from google.genai import types
 
-            keys = self.settings.gemini_api_keys
+            keys = parse_api_keys(self.api_key_override) or self.settings.gemini_api_keys
             if not keys:
                 raise RuntimeError("No GEMINI_API_KEY configured.")
 
@@ -227,7 +284,12 @@ Return strictly valid JSON with this schema:
         return source_lang, lines
 
 
-def get_lyrics_translator(settings: Settings) -> LyricsTranslator:
+def get_lyrics_translator(
+    settings: Settings,
+    api_key_override: str | None = None,
+) -> LyricsTranslator:
+    if parse_api_keys(api_key_override):
+        return GeminiLyricsTranslator(settings, api_key_override=api_key_override)
     if settings.effective_gemini_live:
         return GeminiLyricsTranslator(settings)
     return DemoLyricsTranslator()

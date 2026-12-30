@@ -250,6 +250,56 @@ class _HomeShellViewState extends State<HomeShellView> {
                       icon: Icons.video_call_rounded,
                       label: 'TikTok 9:16',
                     ),
+                    InkWell(
+                      onTap: () => setState(() => _selectedTab = 2),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: (vm.isGeminiLive
+                                  ? AppColors.accentTeal
+                                  : AppColors.primaryAmber)
+                              .withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: (vm.isGeminiLive
+                                    ? AppColors.accentTeal
+                                    : AppColors.primaryAmber)
+                                .withValues(alpha: 0.55),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              vm.isGeminiLive
+                                  ? Icons.verified_rounded
+                                  : Icons.key_rounded,
+                              size: 13,
+                              color: vm.isGeminiLive
+                                  ? AppColors.accentTeal
+                                  : AppColors.primaryAmber,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              vm.isGeminiLive
+                                  ? t('live_ai_active')
+                                  : t('add_key_prompt'),
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: vm.isGeminiLive
+                                    ? AppColors.accentTeal
+                                    : AppColors.primaryAmber,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ],

@@ -33,6 +33,10 @@ class StudioViewModel extends ChangeNotifier {
   String? get infoMessage => _infoMessage;
   bool get isConnected => _serverHealth != null;
   String get serverUrl => repository.serverUrl;
+  String get geminiApiKey => repository.geminiApiKey;
+  bool get hasGeminiApiKey => repository.hasGeminiApiKey;
+  bool get isGeminiLive =>
+      (_serverHealth?['providers'] as Map?)?['gemini_live'] == true;
 
   Future<void> initialize() async {
     _isLoading = true;
@@ -173,6 +177,31 @@ class StudioViewModel extends ChangeNotifier {
 
   Future<void> updateServerUrl(String url) async {
     await repository.updateServerUrl(url);
+    await refreshAll();
+  }
+
+  Future<Map<String, dynamic>> saveAndTestGeminiApiKey(String rawKey) async {
+    _isSubmitting = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      await repository.updateGeminiApiKey(rawKey);
+      final result = await repository.testGeminiApiKey(overrideKey: rawKey);
+      await refreshAll();
+      return result;
+    } catch (e) {
+      return {
+        'valid': false,
+        'message': e.toString(),
+      };
+    } finally {
+      _isSubmitting = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> clearGeminiApiKey() async {
+    await repository.updateGeminiApiKey('');
     await refreshAll();
   }
 

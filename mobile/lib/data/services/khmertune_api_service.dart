@@ -26,11 +26,17 @@ class KhmerTuneApiService {
   final http.Client _client;
   String? _authToken;
   String _demoUserId = 'demo_user';
+  String _geminiApiKey = '';
 
   String get baseUrl => _baseUrl;
+  String get geminiApiKey => _geminiApiKey;
 
   set baseUrl(String value) {
     _baseUrl = _normalizeBaseUrl(value);
+  }
+
+  void setGeminiApiKey(String key) {
+    _geminiApiKey = key.trim();
   }
 
   void setAuthCredentials({String? bearerToken, String? demoUserId}) {
@@ -67,6 +73,9 @@ class KhmerTuneApiService {
     if (_authToken != null && _authToken!.isNotEmpty) {
       map['Authorization'] = 'Bearer $_authToken';
     }
+    if (_geminiApiKey.isNotEmpty) {
+      map['X-Gemini-Api-Key'] = _geminiApiKey;
+    }
     return map;
   }
 
@@ -92,6 +101,17 @@ class KhmerTuneApiService {
     final res = await _client
         .get(Uri.parse('$_baseUrl/api/health'), headers: _headers(jsonContent: false))
         .timeout(const Duration(seconds: 10));
+    return (_decodeResponse(res) as Map).cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>> testGeminiKey({String? overrideKey}) async {
+    final headers = _headers(jsonContent: false);
+    if (overrideKey != null && overrideKey.trim().isNotEmpty) {
+      headers['X-Gemini-Api-Key'] = overrideKey.trim();
+    }
+    final res = await _client
+        .post(Uri.parse('$_baseUrl/api/ai/test-key'), headers: headers)
+        .timeout(const Duration(seconds: 30));
     return (_decodeResponse(res) as Map).cast<String, dynamic>();
   }
 

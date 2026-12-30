@@ -8,6 +8,7 @@ from fastapi import (
     Depends,
     File,
     Form,
+    Header,
     HTTPException,
     UploadFile,
     status,
@@ -83,6 +84,7 @@ async def upload_song(
     file: UploadFile = File(...),
     title: Optional[str] = Form(default=None),
     artist: Optional[str] = Form(default=None),
+    x_gemini_api_key: Optional[str] = Header(default=None),
     user: UserProfile = Depends(get_current_user),
     settings: Settings = Depends(get_settings),
     storage: ProjectStorage = Depends(get_storage),
@@ -136,6 +138,7 @@ async def upload_song(
         raw_upload_path=raw_path,
         source_url=None,
         credits_charged=cost,
+        gemini_api_key_override=x_gemini_api_key,
     )
     return song
 
@@ -144,6 +147,7 @@ async def upload_song(
 async def create_song_from_link(
     req: CreateSongFromLinkRequest,
     background_tasks: BackgroundTasks,
+    x_gemini_api_key: Optional[str] = Header(default=None),
     user: UserProfile = Depends(get_current_user),
     settings: Settings = Depends(get_settings),
     storage: ProjectStorage = Depends(get_storage),
@@ -179,6 +183,7 @@ async def create_song_from_link(
         raw_upload_path=None,
         source_url=req.url.strip(),
         credits_charged=cost,
+        gemini_api_key_override=x_gemini_api_key,
     )
     return song
 

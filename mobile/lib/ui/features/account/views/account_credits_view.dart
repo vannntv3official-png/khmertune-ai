@@ -20,16 +20,22 @@ class AccountCreditsView extends StatefulWidget {
 
 class _AccountCreditsViewState extends State<AccountCreditsView> {
   late final TextEditingController _serverUrlController;
+  late final TextEditingController _geminiKeyController;
+  bool _obscureKey = true;
+  String? _keyTestMessage;
+  bool? _keyTestValid;
 
   @override
   void initState() {
     super.initState();
     _serverUrlController = TextEditingController(text: widget.viewModel.serverUrl);
+    _geminiKeyController = TextEditingController(text: widget.viewModel.geminiApiKey);
   }
 
   @override
   void dispose() {
     _serverUrlController.dispose();
+    _geminiKeyController.dispose();
     super.dispose();
   }
 
@@ -155,6 +161,162 @@ class _AccountCreditsViewState extends State<AccountCreditsView> {
               ],
             ),
           ),
+          const SizedBox(height: 18),
+
+          // In-App Gemini API Key Card (BYOK)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.key_rounded, color: AppColors.primaryAmber),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          t('gemini_key_title'),
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: (vm.isGeminiLive
+                                  ? AppColors.accentTeal
+                                  : AppColors.primaryAmber)
+                              .withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          vm.isGeminiLive ? 'LIVE AI' : 'DEMO',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: vm.isGeminiLive
+                                ? AppColors.accentTeal
+                                : AppColors.primaryAmber,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    t('gemini_key_desc'),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _geminiKeyController,
+                    obscureText: _obscureKey,
+                    maxLines: _obscureKey ? 1 : 3,
+                    decoration: InputDecoration(
+                      labelText: 'Gemini API Key',
+                      hintText: 'AIzaSy... ឬ AQ.Ab8R...',
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscureKey
+                              ? Icons.visibility_rounded
+                              : Icons.visibility_off_rounded,
+                        ),
+                        onPressed: () =>
+                            setState(() => _obscureKey = !_obscureKey),
+                      ),
+                    ),
+                  ),
+                  if (_keyTestMessage != null) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: (_keyTestValid == true
+                                ? AppColors.accentTeal
+                                : AppColors.danger)
+                            .withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: (_keyTestValid == true
+                                  ? AppColors.accentTeal
+                                  : AppColors.danger)
+                              .withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Text(
+                        _keyTestMessage!,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: _keyTestValid == true
+                              ? AppColors.accentTeal
+                              : AppColors.danger,
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: vm.isSubmitting
+                              ? null
+                              : () async {
+                                  final res = await vm.saveAndTestGeminiApiKey(
+                                    _geminiKeyController.text,
+                                  );
+                                  if (!mounted) return;
+                                  setState(() {
+                                    _keyTestValid = res['valid'] == true;
+                                    _keyTestMessage =
+                                        (res['message'] ?? '').toString();
+                                  });
+                                },
+                          icon: vm.isSubmitting
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Icon(Icons.verified_rounded, size: 18),
+                          label: Text(t('save_test_key')),
+                        ),
+                      ),
+                      if (vm.hasGeminiApiKey) ...[
+                        const SizedBox(width: 8),
+                        OutlinedButton(
+                          onPressed: vm.isSubmitting
+                              ? null
+                              : () async {
+                                  _geminiKeyController.clear();
+                                  await vm.clearGeminiApiKey();
+                                  if (!mounted) return;
+                                  setState(() {
+                                    _keyTestValid = null;
+                                    _keyTestMessage = null;
+                                  });
+                                },
+                          child: Text(t('clear_key')),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+
           const SizedBox(height: 18),
 
           // Top-up Credit Packages

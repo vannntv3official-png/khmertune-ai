@@ -143,3 +143,16 @@ def test_full_demo_song_pipeline(tmp_path: Path, monkeypatch) -> None:
     )
     assert topup_res.status_code == 200
     assert topup_res.json()["new_balance"] == 75
+
+    # 10. BYOK X-Gemini-Api-Key header switches health status to live without persisting secrets
+    byok_health = client.get(
+        "/api/health",
+        headers={"X-Gemini-Api-Key": "AIzaFakeTestKey123"},
+    )
+    assert byok_health.status_code == 200
+    assert byok_health.json()["providers"]["gemini_live"] is True
+    assert byok_health.json()["providers"]["gemini_source"] == "app_key"
+
+    empty_key_test = client.post("/api/ai/test-key")
+    assert empty_key_test.status_code == 200
+    assert empty_key_test.json()["valid"] is False

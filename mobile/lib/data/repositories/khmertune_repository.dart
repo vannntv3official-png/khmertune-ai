@@ -16,6 +16,7 @@ class KhmerTuneRepository {
 
   static const _kServerUrlKey = 'khmertune_server_url';
   static const _kDemoUserKey = 'khmertune_demo_user';
+  static const _kGeminiApiKeyKey = 'khmertune_gemini_api_key';
 
   final KhmerTuneApiService _api;
   final FirebaseAuthService _auth;
@@ -24,6 +25,8 @@ class KhmerTuneRepository {
   FirebaseAuthService get auth => _auth;
 
   String get serverUrl => _api.baseUrl;
+  String get geminiApiKey => _api.geminiApiKey;
+  bool get hasGeminiApiKey => _api.geminiApiKey.isNotEmpty;
 
   Future<void> initialize() async {
     await _auth.tryInitialize();
@@ -33,9 +36,27 @@ class KhmerTuneRepository {
       _api.baseUrl = savedUrl;
     }
     final demoUser = prefs.getString(_kDemoUserKey) ?? 'khmertune_mobile_demo';
+    final savedGeminiKey = prefs.getString(_kGeminiApiKeyKey) ?? '';
+    if (savedGeminiKey.isNotEmpty) {
+      _api.setGeminiApiKey(savedGeminiKey);
+    }
     final token = await _auth.getIdToken();
     _api.setAuthCredentials(bearerToken: token, demoUserId: demoUser);
   }
+
+  Future<void> updateGeminiApiKey(String key) async {
+    final cleaned = key.trim();
+    _api.setGeminiApiKey(cleaned);
+    final prefs = await SharedPreferences.getInstance();
+    if (cleaned.isEmpty) {
+      await prefs.remove(_kGeminiApiKeyKey);
+    } else {
+      await prefs.setString(_kGeminiApiKeyKey, cleaned);
+    }
+  }
+
+  Future<Map<String, dynamic>> testGeminiApiKey({String? overrideKey}) =>
+      _api.testGeminiKey(overrideKey: overrideKey);
 
   Future<void> updateServerUrl(String url) async {
     _api.baseUrl = url;

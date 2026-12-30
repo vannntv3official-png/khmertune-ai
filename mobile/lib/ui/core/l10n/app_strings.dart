@@ -167,6 +167,32 @@ class AppStrings {
       AppLanguage.km: 'Demo Mode',
       AppLanguage.en: 'Demo Mode',
     },
+    'gemini_key_title': {
+      AppLanguage.km: 'កំណត់ Gemini API Key (Live AI)',
+      AppLanguage.en: 'Gemini API Key (Live AI)',
+    },
+    'gemini_key_desc': {
+      AppLanguage.km:
+          'បញ្ចូល Key ពី Google AI Studio (AIza...) ឬ Vertex Express (AQ...) — រក្សាទុកតែលើទូរស័ព្ទអ្នកប៉ុណ្ណោះ។ អាចដាក់ច្រើន Key កាត់ដោយក្បៀស (,)។',
+      AppLanguage.en:
+          'Enter a Google AI Studio (AIza...) or Vertex Express (AQ...) key — saved locally on your device only. Separate multiple keys with commas.',
+    },
+    'save_test_key': {
+      AppLanguage.km: 'រក្សាទុក និងតេស្ត Key',
+      AppLanguage.en: 'Save & Test Key',
+    },
+    'clear_key': {
+      AppLanguage.km: 'លុប Key',
+      AppLanguage.en: 'Clear',
+    },
+    'live_ai_active': {
+      AppLanguage.km: 'Live Gemini AI កំពុងដំណើរការ',
+      AppLanguage.en: 'Live Gemini AI Active',
+    },
+    'add_key_prompt': {
+      AppLanguage.km: 'Demo Mode • ចុចដាក់ Gemini Key',
+      AppLanguage.en: 'Demo Mode • Add Gemini Key',
+    },
   };
 
   static String get(String key, AppLanguage lang) {

@@ -33,6 +33,7 @@ class SongPipelineOrchestrator:
         raw_upload_path: Optional[Path] = None,
         source_url: Optional[str] = None,
         credits_charged: int = 0,
+        gemini_api_key_override: Optional[str] = None,
     ) -> None:
         song = self.storage.get_song(song_id)
         if song is None:
@@ -84,7 +85,10 @@ class SongPipelineOrchestrator:
             song.status_message = "កំពុងស្តាប់ និងបកប្រែទំនុកច្រៀងជាភាសាខ្មែរ (Gemini AI)..."
             self.storage.save_song(song)
 
-            translator = get_lyrics_translator(self.settings)
+            translator = get_lyrics_translator(
+                self.settings,
+                api_key_override=gemini_api_key_override,
+            )
             detected_lang, lines = await translator.transcribe_and_translate(
                 vocals_wav, song.duration_sec
             )
