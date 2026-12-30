@@ -16,8 +16,8 @@ services:
       - key: STORAGE_DIR
         value: /app/storage
       - key: GEMINI_API_KEY
-        sync: false
+        value: ""
       - key: REPLICATE_API_TOKEN
-        sync: false
+        value: ""
       - key: FIREBASE_ENABLED
         value: "false"
