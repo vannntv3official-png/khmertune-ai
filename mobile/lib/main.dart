@@ -1,6 +1,3 @@
-import 'dart:io' show Platform;
-
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'data/repositories/khmertune_repository.dart';
@@ -11,11 +8,12 @@ import 'ui/core/theme/app_theme.dart';
 import 'ui/features/home/view_models/studio_view_model.dart';
 import 'ui/features/home/views/home_shell_view.dart';
 
-String _defaultBackendUrl() {
-  if (kIsWeb) return 'http://localhost:8000';
-  if (Platform.isAndroid) return 'http://10.0.2.2:8000';
-  return 'http://localhost:8000';
-}
+const String _kDefaultBackendUrl = String.fromEnvironment(
+  'BACKEND_URL',
+  defaultValue: 'https://khmertune-ai-backend.onrender.com',
+);
+
+String _defaultBackendUrl() => _kDefaultBackendUrl;
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

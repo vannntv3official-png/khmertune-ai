@@ -232,7 +232,7 @@ class _AccountCreditsViewState extends State<AccountCreditsView> {
                     controller: _serverUrlController,
                     decoration: const InputDecoration(
                       labelText: 'FastAPI Backend URL',
-                      hintText: 'http://10.0.2.2:8000',
+                      hintText: 'https://khmertune-ai-backend.onrender.com',
                     ),
                   ),
                   const SizedBox(height: 10),
